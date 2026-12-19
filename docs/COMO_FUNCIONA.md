@@ -1,8 +1,41 @@
 # Cómo está montado
 
+> ¿Es tu primera vez con una terminal o con agentes de IA? Empieza por [docs/EMPEZAR_AQUI.md](EMPEZAR_AQUI.md) para ver un glosario sencillo y la ruta guiada paso a paso.
+
 ## La idea en una frase
 
 Hablas **solo con Claude Code**. Claude decide qué hace él, qué manda a Codex y qué a Antigravity, les da a cada uno archivos distintos, hace que se revisen entre ellos y solo integra lo que ha pasado la revisión y las pruebas.
+
+## El setup que tenemos
+
+Esta es la configuración real que usamos en el equipo (puedes adaptar modelos, idioma o estilo en tus copias):
+
+- **Reparto de papeles:** **Claude Code** dirige, integra y es el único que hace `git commit`/`git push` o toca hardware; **Codex** y **Antigravity** implementan en paralelo sobre archivos distintos y se revisan entre sí.
+- **Modelos y permisos de referencia (en `clawo config`):**
+  - Motor por defecto: `claude`.
+  - **Codex:** modelo `gpt-6.3-astra`, esfuerzo medio (`medium`).
+  - **Antigravity (`agy`):** modelo `gemini-4-neon-medium`, permiso automático (`auto`).
+- **Servidor bajo demanda:** no hay servicio arrancado con el sistema ni intervención manual; el director comprueba `clawo session-list` y arranca `clawo serve` en segundo plano solo cuando hace falta.
+- **Reglas y avisos:** `~/CLAUDE.md` guía al director; `~/AGENTS.md` es el archivo maestro que leen Codex y Antigravity mediante enlaces; dos hooks automáticos recuerdan las reglas en cada mensaje (`UserPromptSubmit`) y avisan al abrir sesión si toca revisión con AutoFA (`SessionStart`).
+- **Registro de encargos:** al cerrar cada encargo delegado, el director activo añade una línea a `~/.autofa/encargos.jsonl`.
+
+### Qué archivo vive dónde y quién lo lee
+
+| Ubicación | Qué contiene | Quién lo lee o escribe |
+|---|---|---|
+| `~/CLAUDE.md` | Reglas del director (reparto, delegación, pruebas, estilo) | Lo lee **Claude Code** |
+| `~/AGENTS.md` | Archivo maestro de reglas comunes para los implementadores | Enlazado por **Codex** y **Antigravity** |
+| `~/.codex/AGENTS.md` | Enlace (symlink en Linux/macOS, hardlink en Windows) a `~/AGENTS.md` | Lo lee **Codex CLI** |
+| `~/.gemini/config/AGENTS.md` | Enlace (symlink en Linux/macOS, hardlink en Windows) a `~/AGENTS.md` | Lo lee **Antigravity CLI (`agy`)** |
+| `~/.claude/hooks/recordatorio_reparto.txt` | Resumen de reglas del director | Lo lee **Claude Code** en cada mensaje (`UserPromptSubmit`) |
+| `~/.claude/hooks/reglas_colaboradores.md` | Reglas de colaborador para encargos delegados | El director lo pasa a **Codex** y **Antigravity** en cada encargo |
+| `~/.claude/hooks/aviso_autofa.sh` | Comprueba si toca revisión periódica con AutoFA | Lo ejecuta **Claude Code** al abrir sesión (`SessionStart`) |
+| `~/.claude/settings.json` | Configuración de Claude Code con los dos hooks activados | Lo lee **Claude Code** |
+| `~/.claw-orchestrator/config.json` | Modelos, esfuerzo y permisos por motor (`clawo config`) | Lo lee **`clawo`** al abrir cada sesión |
+| `~/.openclaw/server-token` | Clave privada local de `clawo serve` | Lo crea y lee **`clawo`** automáticamente |
+| `~/.autofa/encargos.jsonl` | Historial de encargos cerrados (una línea JSON por encargo) | Lo escribe solo el **director activo**; lo leen `aviso_autofa.sh` y **AutoFA** |
+| `~/.autofa/ultima_revision.txt` | Fecha y número de líneas de la última revisión con AutoFA | Lo lee `aviso_autofa.sh`; se actualiza al terminar una revisión |
+| `~/AutoFA/` y skills (`~/.claude/skills/autofa-driver`, `~/.agents/skills/autofa-driver`, `~/.gemini/config/skills.json`) | Herramienta AutoFA y su skill `/autofa-driver` | Los agentes cuando el usuario aprueba un análisis con **AutoFA** |
 
 ## Las piezas
 

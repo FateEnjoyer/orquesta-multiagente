@@ -1,8 +1,24 @@
 # Orquesta multi-agente: Claude Code + Codex + Antigravity
 
-Configuración para trabajar con tres agentes de programación como un equipo: **Claude Code dirige**, **Codex y Antigravity implementan en paralelo** y se revisan entre ellos. Los coordina [claw-orchestrator](https://www.npmjs.com/package/@enderfga/claw-orchestrator) (`clawo`). [AutoFA](https://github.com/NVIDIA/AutoFA) se usa de vez en cuando para encontrar los fallos que se repiten en el equipo.
+Este proyecto convierte tres asistentes de programación con IA (**Claude Code**, **Codex** y **Antigravity**) en un equipo coordinado: **tú hablas solo con Claude**, que planifica, reparte trabajo en archivos separados y hace que los demás se revisen entre sí antes de integrar nada.
 
-Este repositorio no tiene código de aplicación: son **reglas (Markdown) + dos hooks + una plantilla de configuración**. Los programas se instalan aparte, cada uno con la cuenta de cada persona.
+Aquí no hay una aplicación que descargar e instalar como un programa único: son las **reglas de trabajo (archivos Markdown)**, dos avisos automáticos (**hooks**) y las guías para conectar los tres asistentes en tu ordenador mediante [claw-orchestrator](https://www.npmjs.com/package/@enderfga/claw-orchestrator) (`clawo`) y revisar fallos repetidos con [AutoFA](https://github.com/NVIDIA/AutoFA).
+
+## Por dónde empiezo
+
+- **Si es tu primera vez con una terminal o con agentes de IA:** lee [docs/EMPEZAR_AQUI.md](docs/EMPEZAR_AQUI.md) (glosario sencillo, ruta guiada con casillas, ejemplo de uso diario y soluciones rápidas).
+- **Si quieres entender el flujo y el setup que tenemos:** lee [docs/COMO_FUNCIONA.md](docs/COMO_FUNCIONA.md) (5 minutos).
+- **Si ya manejas la terminal y vas directo a instalar:** sigue [docs/INSTALACION.md](docs/INSTALACION.md) paso a paso.
+
+## Qué cuentas hacen falta (cuestan dinero)
+
+Cada persona instala los programas por separado con sus **propias cuentas** y paga su consumo:
+
+- **Claude (Anthropic):** plan de pago con acceso a Claude Code (o clave API de Anthropic).
+- **ChatGPT Plus o superior (OpenAI):** necesario para usar Codex CLI (o clave API de OpenAI).
+- **Cuenta de Google:** necesaria para iniciar sesión en Antigravity CLI (`agy`).
+
+La orquesta gasta cuota de las tres cuentas; el comando `clawo quota` enseña cuánto queda.
 
 ```text
                  tú
@@ -35,24 +51,14 @@ Este repositorio no tiene código de aplicación: son **reglas (Markdown) + dos 
 | `hooks/aviso_autofa.sh` | Al abrir sesión, avisa si toca la revisión con AutoFA (si no, calla) | `~/.claude/hooks/` |
 | `ejemplos/settings-hooks.json` | Fragmento para **fusionar** en `~/.claude/settings.json` | — |
 | `tests/test_aviso_autofa.sh` | Test del aviso (13 casos) | — |
-| `docs/INSTALACION.md` | Instalación paso a paso (Linux/Ubuntu y Windows 11 nativo) | — |
-| `docs/COMO_FUNCIONA.md` | Cómo está montado y cómo es un día de trabajo | — |
-
-## Empezar
-
-1. Lee [docs/COMO_FUNCIONA.md](docs/COMO_FUNCIONA.md) (5 minutos) para entender el flujo.
-2. Sigue [docs/INSTALACION.md](docs/INSTALACION.md) paso a paso.
-3. Adapta `CLAUDE.md` y `AGENTS.md` a tu equipo: los modelos, el idioma, el estilo de código y la regla de hardware son nuestros valores, no obligatorios.
+| `docs/EMPEZAR_AQUI.md` | Guía para principiantes: glosario, ruta con casillas, uso diario y fallos típicos | — |
+| `docs/COMO_FUNCIONA.md` | Cómo está montado, el setup que tenemos y cómo es un día de trabajo | — |
+| `docs/INSTALACION.md` | Instalación detallada paso a paso (Linux/Ubuntu y Windows 11 nativo) | — |
 
 ## Avisos
 
-- **Cada persona usa sus propias cuentas** de Claude, ChatGPT/Codex y Google/Antigravity. La orquesta gasta cuota de las tres; `clawo quota` la enseña.
-- **No sobrescribas tu `~/.claude/settings.json`**: fusiona el fragmento de `ejemplos/` y haz antes una copia de seguridad.
+- **Adapta las reglas a tu equipo:** los modelos, el idioma, el estilo de código y la regla de hardware de `CLAUDE.md` y `AGENTS.md` son nuestra configuración de referencia, no valores obligatorios.
+- **No sobrescribas tu `~/.claude/settings.json`**: fusiona el fragmento de `ejemplos/settings-hooks.json` y haz antes una copia de seguridad.
 - **AutoFA envía las trazas al proveedor del modelo** que configures. Limpia los datos personales y los secretos antes de analizar.
-- `hooks/aviso_autofa.sh` y `tests/test_aviso_autofa.sh` usan `date -d` (GNU). En macOS hace falta `coreutils` (`gdate`) o adaptar esa línea; en Windows 11 nativo funciona con Git for Windows (Git Bash). Consulta *Problemas frecuentes* en la guía.
-
-## Comprobar el hook
-
-```bash
-bash tests/test_aviso_autofa.sh   # 13 PASS, exit 0
-```
+- `hooks/aviso_autofa.sh` y `tests/test_aviso_autofa.sh` usan `date -d` (GNU). En macOS hace falta `coreutils` (`gdate`) o adaptar esa línea; en Windows 11 nativo funciona con Git for Windows (Git Bash). Consulta [Problemas frecuentes](docs/INSTALACION.md#10-problemas-frecuentes) en la guía de instalación.
+- Para comprobar el hook con su batería de pruebas (13 casos), sigue [la sección de comprobación de reglas y hooks](docs/INSTALACION.md#94-reglas-enlaces-de-agentsmd-hooks-y-carpeta-autofa).

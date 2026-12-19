@@ -21,7 +21,7 @@ total=$(grep -c . "$REGISTRO")
 revisadas=$(_leer_campo lineas)
 fecha=$(_leer_campo fecha)
 [[ "$revisadas" =~ ^[0-9]+$ ]] || revisadas=0
-nuevos=$(( total - revisadas ))
+nuevos=$(( total - 10#$revisadas ))
 dias=0
 if [ -n "$fecha" ] && segundos_fecha=$(date -d "$fecha" +%s 2>/dev/null); then
     dias=$(( ($(date +%s) - segundos_fecha) / SEGUNDOS_POR_DIA ))

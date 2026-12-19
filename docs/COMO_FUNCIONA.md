@@ -8,13 +8,13 @@ Hablas **solo con Claude Code**. Claude decide qué hace él, qué manda a Codex
 
 | Pieza | Qué hace | Cómo se entera de las reglas |
 |---|---|---|
-| **Claude Code** | Director: conversación, plan, reparto, integración, `commit`/`push`, hardware | `~/CLAUDE.md` + hook en cada mensaje |
-| **Codex CLI** | Implementador: bugs difíciles, refactors, tests | `~/AGENTS.md` + `reglas_colaboradores.md` en cada encargo |
-| **Antigravity CLI (`agy`)** | Implementador: módulos nuevos, scripts, UI, docs, multimodal; relevo del director | Igual que Codex |
-| **claw-orchestrator (`clawo`)** | Abre y controla sesiones de los tres motores; Claude lo usa como servidor MCP | `clawo config` (modelo, esfuerzo y permisos por motor) |
+| **Claude Code** | Director habitual e integrador único: conversación, plan, reparto, integración, `commit`/`push`, hardware | `~/CLAUDE.md` + hook en cada mensaje |
+| **Codex CLI** | Implementador: bugs difíciles, refactors, tests | `~/AGENTS.md` (vía `~/.codex/AGENTS.md`) + `reglas_colaboradores.md` en cada encargo |
+| **Antigravity CLI (`agy`)** | Implementador: módulos nuevos, scripts, UI, docs, multimodal; relevo del director | `~/AGENTS.md` (vía `~/.gemini/config/AGENTS.md`) + `reglas_colaboradores.md` en cada encargo |
+| **claw-orchestrator (`clawo`)** | Abre y controla sesiones de los tres motores; el director activo lo gestiona bajo demanda (ver *Servidor bajo demanda*) | `clawo config` (modelo, esfuerzo y permisos por motor) |
 | **AutoFA** | Analiza lotes de trazas y encuentra fallos que se repiten | Registro `~/.autofa/encargos.jsonl` |
 
-**Por qué hay dos archivos de reglas:** Claude lee `CLAUDE.md`; Codex y Antigravity leen `AGENTS.md`. Las reglas comunes están en los dos, y la regla de sincronización obliga a cambiarlos juntos.
+**Por qué hay dos archivos de reglas:** Claude lee `~/CLAUDE.md`; Codex y Antigravity leen el canónico `~/AGENTS.md` mediante sus enlaces (`~/.codex/AGENTS.md` y `~/.gemini/config/AGENTS.md`). Las reglas comunes están en los dos. Al modificar una regla común, se actualizan en el mismo cambio `CLAUDE.md`, `AGENTS.md`, los hooks que repitan esa regla y las copias instaladas de los archivos afectados.
 
 **Por qué hay hooks:** las reglas en un archivo se olvidan en conversaciones largas. El hook `UserPromptSubmit` le vuelve a poner a Claude el resumen de director en cada mensaje. El hook `SessionStart` comprueba si toca revisar con AutoFA, y solo dice algo cuando toca.
 
@@ -22,29 +22,33 @@ Hablas **solo con Claude Code**. Claude decide qué hace él, qué manda a Codex
 
 ```text
 1. Pides algo
-2. Claude dice en UNA línea el reparto y el modelo/esfuerzo de cada uno
+2. El director activo (normalmente Claude) dice en UNA línea el reparto y el modelo/esfuerzo
       ├─ si es corto o depende de la conversación → lo hace él y dice por qué
       └─ si compensa delegar ↓
-3. Encargo por clawo (session_start) con la plantilla:
+3. Comprueba el servidor (ver *Servidor bajo demanda*) y lanza el encargo por clawo
+   (session_start) con la plantilla:
       Objetivo · Repo/cwd · Archivos exclusivos · Archivos de otros ·
       Interfaces · Criterios · Pruebas · Restricciones · Revisor
 4. Codex y agy trabajan en paralelo, cada uno en SUS archivos
 5. Entregan: qué cambiaron, qué verificaron (salida real), qué quedó sin probar
-6. Revisión cruzada: Codex revisa lo de agy y al revés (lo del director también se revisa)
+6. Revisión cruzada: todo cambio de archivos pasa revisión independiente antes de integrar
+   (incluido el del director activo; consultas sin cambios quedan exentas)
       el revisor reporta → el dueño del archivo corrige
 7. Claude ejecuta una vez la comprobación completa de integración
-8. Commit/push (solo Claude) → apunta el encargo en ~/.autofa/encargos.jsonl
-9. Cierra las sesiones de clawo
+8. `git commit`/`git push` cuando corresponda (solo Claude)
+9. El director activo apunta el encargo en ~/.autofa/encargos.jsonl (haya commit o no)
+10. El director activo cierra las sesiones de clawo
 ```
 
 ## Reglas que evitan el caos
 
 - **Un archivo, un dueño.** Dos agentes nunca editan el mismo archivo a la vez. Los compartidos (lockfiles, configs, docs comunes) tienen un dueño explícito.
 - **Interfaces antes de paralelizar.** Si dos bloques se tocan, primero se acuerdan las firmas, tipos y formatos.
-- **Quien implementa no revisa.** El revisor no corrige: reporta, y corrige el dueño.
+- **Quien implementa no revisa.** Todo cambio de archivos requiere revisión independiente antes de integrar, incluido el del director activo (las consultas y tareas sin cambios de archivos quedan exentas). El revisor no corrige: reporta, y corrige el dueño.
 - **Nada de «pasa» sin salida.** Si falta una herramienta de pruebas, se dice «no ejecutado», nunca «superado».
-- **Hardware solo con el director y con el sí del usuario.** Cualquiera puede escribir el código; solo Claude lo ejecuta.
-- **Un solo director.** Si Claude se queda sin cuota, Antigravity toma la dirección con `session_handoff` y la devuelve después; nunca hay dos a la vez.
+- **Hardware y Git solo con Claude.** Cualquiera puede escribir código para hardware; solo Claude ejecuta acciones, calibraciones y pruebas con hardware (siempre con confirmación explícita del usuario) y solo Claude hace `git commit`/`git push`. Los implementadores nunca.
+- **Un solo director activo.** Normalmente es Claude. Cuando a Claude le quede poca cuota, prepara el checkpoint y ejecuta `session_handoff` antes de agotarla: Antigravity actúa entonces como director activo (planifica, reparte, revisa, registra `encargos.jsonl` y abre/cierra sesiones) hasta devolver el relevo; integración final, `commit`/`push` y hardware siguen reservados a Claude. En relevo, Antigravity usa el CLI `clawo` desde su terminal (no tiene el MCP registrado), y en Windows su sandbox puede pedir aprobación para `127.0.0.1:18796` y `~/.autofa/encargos.jsonl`.
+- **Servidor bajo demanda.** El usuario no tiene que arrancar `clawo serve` ni configurar autoarranque del sistema: antes de consultar cuota o delegar, el director activo comprueba `clawo session-list`; si responde, reutiliza el servidor; si el puerto lo ocupa otro servicio o falla la autenticación, informa sin lanzar otra instancia; si no responde y no hay esos errores, arranca `clawo serve` en segundo plano y espera a que `clawo session-list` responda.
 
 ## Cuándo se delega y cuándo no
 
@@ -59,10 +63,10 @@ Hablas **solo con Claude Code**. Claude decide qué hace él, qué manda a Codex
 ## AutoFA: herramienta disponible y revisión periódica
 
 - **Bajo demanda:** cualquiera puede proponerla cuando haya un **lote** de trazas o evaluaciones (no para una tarea suelta).
-- **Registro:** al cerrar cada encargo, el director añade una línea a `~/.autofa/encargos.jsonl` con `fecha`, `repo`, `agente`, `revisor`, `resumen`, `veredicto` (aceptado/cambios/rechazado), `motivo` y `aceptado_a_la_primera`. Guardar el **primer** veredicto evita que los errores corregidos después desaparezcan del análisis.
-- **Revisión periódica:** cada **50 encargos nuevos o 30 días**, lo que llegue antes. El hook lo avisa y Claude lo propone; **nunca se lanza solo**. Al acabar se actualiza `~/.autofa/ultima_revision.txt`.
-- **Antes de analizar:** mirar `clawo quota`, limpiar las trazas de datos personales y revisar cada detector Python antes de ejecutarlo (no corren aislados).
-- **Después:** los hallazgos los valida una persona antes de cambiar las reglas.
+- **Registro:** al cerrar cada encargo delegado, solo el director activo añade una línea a `~/.autofa/encargos.jsonl`, haya commit o no (incluidos encargos rechazados, de investigación y de revisión), con `fecha`, `repo`, `agente`, `revisor`, `resumen`, `veredicto` (aceptado/cambios/rechazado), `motivo` y `aceptado_a_la_primera`. `veredicto` y `motivo` corresponden a la **primera** revisión, y `aceptado_a_la_primera` es `true` solo si esa revisión fue `aceptado`; las correcciones posteriores no reescriben la línea ni añaden otra.
+- **Revisión periódica:** **50 encargos nuevos, o 30 días desde la última revisión si hay al menos un encargo nuevo; siempre con el sí del usuario**. El hook lo avisa y el director activo lo propone; **nunca se lanza solo**. Al acabar se actualiza `~/.autofa/ultima_revision.txt`.
+- **Antes de cualquier análisis:** obtener el sí explícito del usuario, comprobar `clawo quota`, limpiar las trazas de datos personales y secretos y revisar cada detector antes de ejecutarlo. AutoFA se propone por separado y no es una vía de delegación.
+- **Después:** el usuario valida los hallazgos antes de cambiar las reglas.
 
 ## Ejemplo real
 

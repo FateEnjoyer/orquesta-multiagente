@@ -21,7 +21,7 @@ Este repositorio no tiene código de aplicación: son **reglas (Markdown) + dos 
    └──────────┘ cruz.└──────────────┘   en cruzado
                   │
                   ▼
-     ~/.autofa/encargos.jsonl ──► AutoFA (revisión cada 50 encargos o 30 días)
+     ~/.autofa/encargos.jsonl ──► AutoFA (50 encargos nuevos o 30 días con alguno nuevo)
 ```
 
 ## Qué hay aquí
@@ -29,13 +29,13 @@ Este repositorio no tiene código de aplicación: son **reglas (Markdown) + dos 
 | Archivo | Para qué | Dónde se instala |
 |---|---|---|
 | `CLAUDE.md` | Reglas del director: reparto, delegación, revisión, pruebas, estilo de código | `~/CLAUDE.md` |
-| `AGENTS.md` | Las mismas reglas comunes, para Codex y Antigravity | `~/AGENTS.md` |
+| `AGENTS.md` | Las mismas reglas comunes, para Codex y Antigravity | `~/AGENTS.md` (enlazado desde `~/.codex/AGENTS.md` y `~/.gemini/config/AGENTS.md`) |
 | `hooks/recordatorio_reparto.txt` | Recordatorio que Claude recibe en cada mensaje | `~/.claude/hooks/` |
 | `hooks/reglas_colaboradores.md` | Instrucciones que el director pega a Codex y agy en cada encargo | `~/.claude/hooks/` |
 | `hooks/aviso_autofa.sh` | Al abrir sesión, avisa si toca la revisión con AutoFA (si no, calla) | `~/.claude/hooks/` |
 | `ejemplos/settings-hooks.json` | Fragmento para **fusionar** en `~/.claude/settings.json` | — |
-| `tests/test_aviso_autofa.sh` | Test del aviso (12 casos) | — |
-| `docs/INSTALACION.md` | Instalación paso a paso | — |
+| `tests/test_aviso_autofa.sh` | Test del aviso (13 casos) | — |
+| `docs/INSTALACION.md` | Instalación paso a paso (Linux/Ubuntu y Windows 11 nativo) | — |
 | `docs/COMO_FUNCIONA.md` | Cómo está montado y cómo es un día de trabajo | — |
 
 ## Empezar
@@ -49,10 +49,10 @@ Este repositorio no tiene código de aplicación: son **reglas (Markdown) + dos 
 - **Cada persona usa sus propias cuentas** de Claude, ChatGPT/Codex y Google/Antigravity. La orquesta gasta cuota de las tres; `clawo quota` la enseña.
 - **No sobrescribas tu `~/.claude/settings.json`**: fusiona el fragmento de `ejemplos/` y haz antes una copia de seguridad.
 - **AutoFA envía las trazas al proveedor del modelo** que configures. Limpia los datos personales y los secretos antes de analizar.
-- `aviso_autofa.sh` usa `date -d` (GNU). En macOS hace falta `coreutils` (`gdate`) o adaptar esa línea; consulta *Problemas frecuentes* en la guía.
+- `hooks/aviso_autofa.sh` y `tests/test_aviso_autofa.sh` usan `date -d` (GNU). En macOS hace falta `coreutils` (`gdate`) o adaptar esa línea; en Windows 11 nativo funciona con Git for Windows (Git Bash). Consulta *Problemas frecuentes* en la guía.
 
 ## Comprobar el hook
 
 ```bash
-bash tests/test_aviso_autofa.sh   # 12 PASS, exit 0
+bash tests/test_aviso_autofa.sh   # 13 PASS, exit 0
 ```

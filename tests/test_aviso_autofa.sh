@@ -15,6 +15,8 @@ readonly SALIDA="$HOME/salida"
 readonly ERRORES="$HOME/errores"
 readonly REVISADAS=50
 readonly UMBRAL=50
+readonly TOTAL_CON_CERO_INICIAL=55
+readonly REVISADAS_CON_CERO_INICIAL=08
 HOY=$(date +%F)
 HACE_TREINTA_DIAS=$(date -d '30 days ago' +%F)
 HACE_CUARENTA_Y_SEIS_DIAS=$(date -d '46 days ago' +%F)
@@ -69,6 +71,9 @@ preparar_revision 2 "$HACE_TREINTA_DIAS"
 comprobar '2 nuevos tras 30 días' aviso
 preparar_revision 2 "$HACE_CUARENTA_Y_SEIS_DIAS"
 comprobar '2 nuevos tras 46 días' aviso
+escribir_registro "$TOTAL_CON_CERO_INICIAL"
+printf 'fecha=%s\nlineas=%s\n' "$HOY" "$REVISADAS_CON_CERO_INICIAL" > "$REVISION"
+comprobar 'lineas=08 con 55 registros hoy' silencio
 
 rm -- "$REVISION"
 escribir_registro 5

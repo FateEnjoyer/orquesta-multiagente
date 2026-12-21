@@ -50,7 +50,7 @@ La orquesta gasta cuota de las tres cuentas; el comando `clawo quota` enseña cu
 | `hooks/reglas_colaboradores.md` | Instrucciones que el director pega a Codex y agy en cada encargo | `~/.claude/hooks/` |
 | `hooks/aviso_autofa.sh` | Al abrir sesión, avisa si toca la revisión con AutoFA (si no, calla) | `~/.claude/hooks/` |
 | `ejemplos/settings-hooks.json` | Fragmento para **fusionar** en `~/.claude/settings.json` | — |
-| `tests/test_aviso_autofa.sh` | Test del aviso (13 casos) | — |
+| `tests/test_aviso_autofa.sh` | Batería de pruebas del aviso | — |
 | `docs/EMPEZAR_AQUI.md` | Guía para principiantes: glosario, ruta con casillas, uso diario y fallos típicos | — |
 | `docs/COMO_FUNCIONA.md` | Cómo está montado, el setup que tenemos y cómo es un día de trabajo | — |
 | `docs/INSTALACION.md` | Instalación detallada paso a paso (Linux/Ubuntu y Windows 11 nativo) | — |
@@ -61,4 +61,4 @@ La orquesta gasta cuota de las tres cuentas; el comando `clawo quota` enseña cu
 - **No sobrescribas tu `~/.claude/settings.json`**: fusiona el fragmento de `ejemplos/settings-hooks.json` y haz antes una copia de seguridad.
 - **AutoFA envía las trazas al proveedor del modelo** que configures. Limpia los datos personales y los secretos antes de analizar.
 - `hooks/aviso_autofa.sh` y `tests/test_aviso_autofa.sh` usan `date -d` (GNU). En macOS hace falta `coreutils` (`gdate`) o adaptar esa línea; en Windows 11 nativo funciona con Git for Windows (Git Bash). Consulta [Problemas frecuentes](docs/INSTALACION.md#10-problemas-frecuentes) en la guía de instalación.
-- Para comprobar el hook con su batería de pruebas (13 casos), sigue [la sección de comprobación de reglas y hooks](docs/INSTALACION.md#94-reglas-enlaces-de-agentsmd-hooks-y-carpeta-autofa).
+- Para comprobar el hook con su batería de pruebas (todos en PASS y exit 0), sigue [la sección de comprobación de reglas y hooks](docs/INSTALACION.md#94-reglas-enlaces-de-agentsmd-hooks-y-carpeta-autofa).

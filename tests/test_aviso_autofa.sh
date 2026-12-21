@@ -18,6 +18,8 @@ readonly UMBRAL=50
 readonly TOTAL_CON_CERO_INICIAL=55
 readonly REVISADAS_CON_CERO_INICIAL=08
 HOY=$(date +%F)
+DENTRO_DE_DOS_DIAS=$(date -d '2 days' +%F)
+HACE_VEINTINUEVE_DIAS=$(date -d '29 days ago' +%F)
 HACE_TREINTA_DIAS=$(date -d '30 days ago' +%F)
 HACE_CUARENTA_Y_SEIS_DIAS=$(date -d '46 days ago' +%F)
 
@@ -40,7 +42,7 @@ comprobar() {
     bash "$HOOK" > "$SALIDA" 2> "$ERRORES" || estado=$?
     if [[ ! -s "$SALIDA" ]]; then
         resultado=silencio
-    elif grep -q '^AVISO AUTOFA' "$SALIDA"; then
+    elif grep -q "^AVISO AUTOFA.*${3:-}" "$SALIDA"; then
         resultado=aviso
     fi
     if [[ $estado == 0 && $resultado == "$esperado" && ! -s "$ERRORES" ]]; then
@@ -61,12 +63,20 @@ comprobar 'registro vacío' silencio
 
 preparar_revision 0 "$HACE_CUARENTA_Y_SEIS_DIAS"
 comprobar 'sin nuevos tras 46 días' silencio
+printf '\r\n' >> "$REGISTRO"
+comprobar 'línea vacía CRLF tras 46 días' silencio
 preparar_revision 5 "$HOY"
 comprobar '5 nuevos recientes' silencio
 preparar_revision "$((UMBRAL - 1))" "$HOY"
 comprobar '49 nuevos recientes' silencio
 preparar_revision "$UMBRAL" "$HOY"
 comprobar '50 nuevos' aviso
+preparar_revision "$UMBRAL" "$DENTRO_DE_DOS_DIAS"
+comprobar '50 nuevos con fecha futura' aviso ', 0 días desde la última'
+preparar_revision 1 "$HACE_VEINTINUEVE_DIAS"
+comprobar '1 nuevo tras 29 días' silencio
+preparar_revision 1 "$HACE_TREINTA_DIAS"
+comprobar '1 nuevo tras 30 días' aviso
 preparar_revision 2 "$HACE_TREINTA_DIAS"
 comprobar '2 nuevos tras 30 días' aviso
 preparar_revision 2 "$HACE_CUARENTA_Y_SEIS_DIAS"

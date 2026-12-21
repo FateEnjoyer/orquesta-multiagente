@@ -169,9 +169,9 @@ Esto instala los binarios `clawo`, `clawo-mcp` y `clawo-acp` en tu `PATH`.
 
 **Cómo saber que salió bien:** `clawo --version` imprime el número de versión sin error de comando no encontrado.
 
-En el uso diario **el usuario no tiene que arrancar `clawo serve` ni configurar autoarranque del sistema**: antes de consultar cuota o delegar, el director activo comprueba `clawo session-list`; si responde, reutiliza el servidor; si el puerto lo ocupa otro servicio o falla la autenticación, informa sin lanzar otra instancia; si no responde y no hay esos errores, arranca `clawo serve` en segundo plano y espera a que `clawo session-list` responda.
+En el uso diario **el usuario no tiene que arrancar `clawo serve`**. No requiere autoarranque del sistema (si el servidor ya corre como servicio, se reutiliza): antes de consultar cuota o delegar, el director activo comprueba `clawo session-list`; si responde, reutiliza el servidor; si el puerto lo ocupa otro servicio o falla la autenticación, informa sin lanzar otra instancia; si no responde y no hay esos errores, arranca `clawo serve` en segundo plano y espera a que `clawo session-list` responda.
 
-Para las comprobaciones de la sección 9.2, pide al director activo que aplique el procedimiento anterior. Si instalas sin director, comprueba antes que `clawo session-list` no responde y solo entonces ejecuta `clawo serve` en una terminal.
+Para las comprobaciones de la sección 9.2, pide al director activo que aplique el procedimiento anterior. Si instalas sin director, comprueba antes con `clawo session-list`: si el puerto lo ocupa otro servicio o falla la autenticación, no lances otra instancia; solo si no responde y no hay esos errores, ejecuta `clawo serve` en una terminal.
 
 Al arrancar, `clawo serve`:
 - Escucha solo en local (`127.0.0.1:18796`). No lo expongas en `0.0.0.0` sin una capa de autenticación delante.
@@ -239,7 +239,7 @@ git clone <URL del repositorio>
 cd orquesta-multiagente
 ```
 
-- **Alternativa sin comandos:** en GitHub, pulsa **Code → Download ZIP** y extrae la carpeta comprimida en tu ordenador. *(Aviso: el repositorio puede ser privado; en ese caso necesitas haber iniciado sesión con una cuenta de GitHub que tenga acceso).*
+- **Alternativa sin comandos:** en GitHub, pulsa **Code → Download ZIP** y extrae la carpeta comprimida en tu ordenador.
 - **Cómo abrir una terminal en esa carpeta:** en **Windows**, haz clic derecho dentro de la carpeta → **Abrir en Terminal**; en **Ubuntu**, clic derecho dentro de la carpeta → **Abrir en una terminal**.
 
 Comprueba que estás dentro de la carpeta que contiene `README.md`, `CLAUDE.md`, `AGENTS.md`, `hooks` y `ejemplos`. Si descargaste el ZIP, su nombre puede terminar en `-main`.
@@ -257,8 +257,8 @@ BACKUP_DIR="$HOME/.orquesta-backup/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$HOME/.orquesta-backup" "$BACKUP_DIR"
 
-[ -f ~/CLAUDE.md ] && cp -a ~/CLAUDE.md "$BACKUP_DIR/CLAUDE.md"
-[ -f ~/AGENTS.md ] && cp -a ~/AGENTS.md "$BACKUP_DIR/AGENTS.md"
+[ -f ~/CLAUDE.md ] && cp -pL ~/CLAUDE.md "$BACKUP_DIR/CLAUDE.md"
+[ -f ~/AGENTS.md ] && cp -pL ~/AGENTS.md "$BACKUP_DIR/AGENTS.md"
 [ -f ~/.codex/AGENTS.md ] && cp -pL ~/.codex/AGENTS.md "$BACKUP_DIR/codex-AGENTS.md"
 [ -f ~/.gemini/config/AGENTS.md ] && cp -pL ~/.gemini/config/AGENTS.md "$BACKUP_DIR/gemini-AGENTS.md"
 [ -f ~/.claude/settings.json ] && cp -a ~/.claude/settings.json "$BACKUP_DIR/settings.json"
@@ -287,6 +287,8 @@ if (Test-Path "$HOME\.claude\hooks") { Copy-Item -Recurse "$HOME\.claude\hooks" 
 ### 6.2. Copiar reglas globales, enlazar `AGENTS.md` y copiar hooks
 
 **Qué hace y por qué:** instala las reglas del director (`~/CLAUDE.md`), el archivo maestro de reglas comunes (`~/AGENTS.md`), los enlaces para que Codex (`~/.codex/AGENTS.md`) y Antigravity (`~/.gemini/config/AGENTS.md`) lean ese mismo archivo, y los scripts de los hooks en `~/.claude/hooks/`.
+
+> **Aviso:** este paso **sustituye** `~/CLAUDE.md`, `~/AGENTS.md` y los hooks en `~/.claude/hooks/`; si ya tenías reglas propias, fusiónalas a mano desde la copia de seguridad del paso 6.1.
 
 #### En Linux / Ubuntu (y macOS)
 
@@ -324,7 +326,7 @@ New-Item -ItemType HardLink -Path "$HOME\.gemini\config\AGENTS.md" -Target "$HOM
 Copy-Item hooks\* "$HOME\.claude\hooks\"
 ```
 
-> **Aviso sobre hardlinks en Windows:** un editor que guarde reemplazando el archivo (escribe en temporal y renombra) rompe el hardlink y las copias dejan de estar sincronizadas. Tras editar `AGENTS.md`, comprueba que siguen enlazados con:
+> **Aviso sobre hardlinks en Windows:** un hardlink se rompe si un editor guarda el archivo creando uno nuevo (escribe en temporal y renombra) y las copias dejan de estar sincronizadas. Tras editar `AGENTS.md`, comprueba que siguen enlazados ejecutando (deben aparecer las tres rutas: `AGENTS.md`, `.codex\AGENTS.md` y `.gemini\config\AGENTS.md`):
 > ```powershell
 > fsutil hardlink list "$HOME\AGENTS.md"
 > ```
@@ -562,6 +564,8 @@ clawo quota
 - `clawo config`: muestra la ruta `~/.claw-orchestrator/config.json` junto con `defaults.engine: claude` y los valores de referencia configurados para `engines.codex` (p. ej. `gpt-6.3-astra`, `medium`) y `engines.agy` (p. ej. `gemini-4-neon-medium`, `auto`).
 - `clawo quota`: muestra el estado de cuota de los motores autenticados (o indica el motivo si algún motor no expone lectura de cuota).
 
+> **Si `clawo session-list` aún no responde:** comprueba primero que no haya un fallo de autenticación ni otro servicio ocupando el puerto `18796` (en esos casos no lances otra instancia; consulta [Problemas frecuentes](#10-problemas-frecuentes)). Si simplemente el servidor no está arrancado, abre otra terminal, ejecuta `clawo serve` y repite las comprobaciones.
+
 ### 9.3. Registro MCP en Claude Code
 
 **Qué hace y por qué:** comprueba desde fuera del repositorio (por ejemplo `~`) que `clawo` quedó registrado en ámbito de usuario y funciona en cualquier carpeta.
@@ -585,6 +589,8 @@ Set-Location $HOME; claude mcp list
 
 ### 9.4. Reglas, enlaces de `AGENTS.md`, hooks y carpeta `~/.autofa/`
 
+> **En Windows 11 nativo:** ejecuta los bloques `bash` de esta sección en **Git Bash**.
+
 **Qué hace y por qué:** comprueba que todos los archivos de reglas, enlaces y hooks están en su sitio y que el script de AutoFA no tiene errores de sintaxis.
 
 ```bash
@@ -593,7 +599,7 @@ bash -n ~/.claude/hooks/aviso_autofa.sh
 bash ~/.claude/hooks/aviso_autofa.sh
 ```
 
-**Qué hace y por qué:** vuelve a la carpeta del proyecto (`orquesta-multiagente`, la misma del paso 6) —en **Windows**, abre **Git Bash** en esa carpeta (clic derecho → **Open Git Bash here** o navega hasta ella); en **Ubuntu**, abre una terminal allí— y pasa la batería de 13 pruebas automáticas del hook para confirmar que avisa solo cuando corresponde.
+**Qué hace y por qué:** vuelve a la carpeta del proyecto (`orquesta-multiagente`, la misma del paso 6) —en **Windows**, abre **Git Bash** en esa carpeta (clic derecho → **Open Git Bash here** o navega hasta ella); en **Ubuntu**, abre una terminal allí— y pasa la batería de pruebas automáticas del hook para confirmar que avisa solo cuando corresponde.
 
 ```bash
 bash tests/test_aviso_autofa.sh
@@ -603,7 +609,7 @@ bash tests/test_aviso_autofa.sh
 - Existen `~/CLAUDE.md`, `~/AGENTS.md`, los enlaces `~/.codex/AGENTS.md` y `~/.gemini/config/AGENTS.md` apuntando al canónico, y los tres archivos en `~/.claude/hooks/` (`aviso_autofa.sh`, `recordatorio_reparto.txt`, `reglas_colaboradores.md`).
 - En Linux/macOS, `~/.autofa` tiene permisos `drwx------` (`700`) y `encargos.jsonl` / `ultima_revision.txt` tienen `-rw-------` (`600`). En Windows 11 nativo (NTFS), los permisos mostrados por Git Bash son sintéticos; comprueba además los hardlinks en PowerShell con `fsutil hardlink list "$HOME\AGENTS.md"`.
 - `bash -n` y `bash ~/.claude/hooks/aviso_autofa.sh` terminan con código `0` y sin salida (al haber 0 encargos nuevos no corresponde aviso).
-- `bash tests/test_aviso_autofa.sh` termina con código de salida `0`. Deben aparecer 13 líneas que empiezan por `PASS`.
+- `bash tests/test_aviso_autofa.sh` devuelve todos los casos en `PASS` y código de salida `0` (exit 0).
 
 ### 9.5. Entorno de AutoFA y skill *(solo si completaste el paso 7)*
 

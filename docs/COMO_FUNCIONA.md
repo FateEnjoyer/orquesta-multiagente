@@ -15,7 +15,7 @@ Esta es la configuración real que usamos en el equipo (puedes adaptar modelos, 
   - Motor por defecto: `claude`.
   - **Codex:** modelo `gpt-6.3-astra`, esfuerzo medio (`medium`).
   - **Antigravity (`agy`):** modelo `gemini-4-neon-medium`, permiso automático (`auto`).
-- **Servidor bajo demanda:** no hay servicio arrancado con el sistema ni intervención manual; el director comprueba `clawo session-list` y arranca `clawo serve` en segundo plano solo cuando hace falta.
+- **Servidor bajo demanda:** No requiere autoarranque del sistema (si el servidor ya corre como servicio, se reutiliza); el director comprueba `clawo session-list` y arranca `clawo serve` en segundo plano solo cuando hace falta.
 - **Reglas y avisos:** `~/CLAUDE.md` guía al director; `~/AGENTS.md` es el archivo maestro que leen Codex y Antigravity mediante enlaces; dos hooks automáticos recuerdan las reglas en cada mensaje (`UserPromptSubmit`) y avisan al abrir sesión si toca revisión con AutoFA (`SessionStart`).
 - **Registro de encargos:** al cerrar cada encargo delegado, el director activo añade una línea a `~/.autofa/encargos.jsonl`.
 
@@ -81,7 +81,7 @@ Esta es la configuración real que usamos en el equipo (puedes adaptar modelos, 
 - **Nada de «pasa» sin salida.** Si falta una herramienta de pruebas, se dice «no ejecutado», nunca «superado».
 - **Hardware y Git solo con Claude.** Cualquiera puede escribir código para hardware; solo Claude ejecuta acciones, calibraciones y pruebas con hardware (siempre con confirmación explícita del usuario) y solo Claude hace `git commit`/`git push`. Los implementadores nunca.
 - **Un solo director activo.** Normalmente es Claude. Cuando a Claude le quede poca cuota, prepara el checkpoint y ejecuta `session_handoff` antes de agotarla: Antigravity actúa entonces como director activo (planifica, reparte, revisa, registra `encargos.jsonl` y abre/cierra sesiones) hasta devolver el relevo; integración final, `commit`/`push` y hardware siguen reservados a Claude. En relevo, Antigravity usa el CLI `clawo` desde su terminal (no tiene el MCP registrado), y en Windows su sandbox puede pedir aprobación para `127.0.0.1:18796` y `~/.autofa/encargos.jsonl`.
-- **Servidor bajo demanda.** El usuario no tiene que arrancar `clawo serve` ni configurar autoarranque del sistema: antes de consultar cuota o delegar, el director activo comprueba `clawo session-list`; si responde, reutiliza el servidor; si el puerto lo ocupa otro servicio o falla la autenticación, informa sin lanzar otra instancia; si no responde y no hay esos errores, arranca `clawo serve` en segundo plano y espera a que `clawo session-list` responda.
+- **Servidor bajo demanda.** No requiere autoarranque del sistema (si el servidor ya corre como servicio, se reutiliza). El usuario no tiene que arrancar `clawo serve`: antes de consultar cuota o delegar, el director activo comprueba `clawo session-list`; si responde, reutiliza el servidor; si el puerto lo ocupa otro servicio o falla la autenticación, informa sin lanzar otra instancia; si no responde y no hay esos errores, arranca `clawo serve` en segundo plano y espera a que `clawo session-list` responda.
 
 ## Cuándo se delega y cuándo no
 

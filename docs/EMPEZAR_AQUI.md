@@ -80,13 +80,13 @@ Los comandos exactos viven en [docs/INSTALACION.md](INSTALACION.md) para que est
   - *Por qué:* así no hay que elegir modelo ni esfuerzo en cada encargo.
   - *Cómo saber que salió bien:* `clawo config` enseña los valores guardados.
   - Ir a: [Configurar los valores por defecto](INSTALACION.md#5-configurar-los-valores-por-defecto-con-clawo-config).
-- [ ] **Paso 6 — Hacer copia de seguridad, copiar las reglas y activar los hooks**.
-  - *Por qué:* instala `CLAUDE.md`, `AGENTS.md`, sus enlaces y los dos avisos automáticos sin borrar nada que ya tuvieras.
+- [ ] **Paso 6 — Descargar el repositorio, hacer copia de seguridad, copiar las reglas y activar los hooks**.
+  - *Por qué:* instala `CLAUDE.md`, `AGENTS.md`, sus enlaces y los dos avisos automáticos. Tras hacer copia de seguridad, **sustituye** `~/CLAUDE.md`, `~/AGENTS.md` y los hooks; si ya tenías reglas propias, fusiónalas a mano desde la copia.
   - *Cómo saber que salió bien:* la validación JSON responde `JSON válido` y los archivos existen en su sitio.
-  - Ir a: [Copia de seguridad](INSTALACION.md#61-copia-de-seguridad-previa) → [Copiar reglas y enlaces](INSTALACION.md#62-copiar-reglas-globales-enlazar-agentsmd-y-copiar-hooks) → [Activar los hooks en `settings.json`](INSTALACION.md#63-fusionar-ejemplossettings-hooksjson-en-claudesettingsjson).
+  - Ir a: [Descargar el repositorio](INSTALACION.md#6-copiar-las-reglas-y-hooks-de-este-repositorio) → [Copia de seguridad](INSTALACION.md#61-copia-de-seguridad-previa) → [Copiar reglas y enlaces](INSTALACION.md#62-copiar-reglas-globales-enlazar-agentsmd-y-copiar-hooks) → [Activar los hooks en `settings.json`](INSTALACION.md#63-fusionar-ejemplossettings-hooksjson-en-claudesettingsjson).
 - [ ] **Paso 7 — Instalar AutoFA y registrar su skill** *(opcional si solo quieres empezar con los 3 asistentes; recomendado para tener el setup completo)*.
   - *Por qué:* permite revisar lotes de encargos cuando haya fallos repetidos.
-  - *Cómo saber que salió bien:* `autofa --help` muestra los comandos y `skills.json` valida como JSON correcto.
+  - *Cómo saber que salió bien:* `uv run --no-sync autofa --help` (desde `~/AutoFA`) muestra los comandos y `skills.json` valida como JSON correcto.
   - Ir a: [Instalar AutoFA y registrar la skill](INSTALACION.md#7-instalar-autofa-y-registrar-la-skill-autofa-driver).
 - [ ] **Paso 8 — Crear la carpeta de registro `~/.autofa/`** *(haz este paso aunque hayas omitido el paso 7)*.
   - *Por qué:* ahí apunta el director los encargos cerrados para saber cuándo toca revisión.
@@ -94,7 +94,7 @@ Los comandos exactos viven en [docs/INSTALACION.md](INSTALACION.md) para que est
   - Ir a: [Crear la carpeta `~/.autofa/`](INSTALACION.md#8-crear-la-carpeta-autofa-y-sus-archivos-de-seguimiento).
 - [ ] **Paso 9 — Pasar las comprobaciones finales** *(si omitiste el paso 7, salta la comprobación 9.5 y pasa a la 9.6)*.
   - *Por qué:* confirma que los binarios, el servidor, los hooks y las reglas funcionan antes de empezar a trabajar.
-  - *Cómo saber que salió bien:* el test del hook devuelve `13 PASS` y Codex y Antigravity conocen las reglas del equipo sin pedirles que lean ningún archivo.
+  - *Cómo saber que salió bien:* el test del hook devuelve todos en PASS y exit 0, y Codex y Antigravity conocen las reglas del equipo sin pedirles que lean ningún archivo.
   - Ir a: [Comprobaciones finales](INSTALACION.md#9-comprobaciones-finales).
 
 ---

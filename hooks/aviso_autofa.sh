@@ -17,7 +17,7 @@ _leer_campo() {
 # --- Entrada ---
 [ -f "$REGISTRO" ] || exit 0
 
-total=$(grep -c . "$REGISTRO")
+total=$(grep -c '[^[:space:]]' "$REGISTRO")
 revisadas=$(_leer_campo lineas)
 fecha=$(_leer_campo fecha)
 [[ "$revisadas" =~ ^[0-9]+$ ]] || revisadas=0
@@ -25,6 +25,7 @@ nuevos=$(( total - 10#$revisadas ))
 dias=0
 if [ -n "$fecha" ] && segundos_fecha=$(date -d "$fecha" +%s 2>/dev/null); then
     dias=$(( ($(date +%s) - segundos_fecha) / SEGUNDOS_POR_DIA ))
+    (( dias >= 0 )) || dias=0
 fi
 
 [ "$nuevos" -gt 0 ] || exit 0
